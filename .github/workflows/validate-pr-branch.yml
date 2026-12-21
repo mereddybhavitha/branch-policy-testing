@@ -1,0 +1,33 @@
+
+name: PR Branch Name Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+      - uat
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+jobs:
+  validate-branch:
+    name: Validate PR source branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check branch naming convention
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "Checking source branch: $SOURCE_BRANCH"
+
+          if [[ "$SOURCE_BRANCH" =~ ^develop_PE-[0-9]+$ ]]; then
+            echo "Branch name is valid."
+          else
+            echo "ERROR: Invalid source branch name."
+            echo "Expected format: develop_PE-<ticket-id>"
+            exit 1
+          fi
